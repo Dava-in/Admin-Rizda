@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Upload Gambar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>Upload File</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <input type="file" name="file" accept="image/*" required />
+      <button type="submit">Upload</button>
+      <div id="uploadMessage"></div>
+    </form>
+
+    <div id="result" style="margin-top:12px;"></div>
+    <p style="text-align:center;margin-top:12px;">
+      <a href="/login.html">Keluar & Login lagi</a>
+    </p>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Harap login dulu!");
+      window.location.href = "/login.html";
+    }
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+        body: formData
+      });
+
+      const data = await res.json();
+      const msg = document.getElementById("uploadMessage");
+      const result = document.getElementById("result");
+
+      if (res.ok) {
+        msg.style.color = "#2ecc71";
+        msg.textContent = data.message || "Berhasil";
+        if (data.url) {
+          result.innerHTML = `
+            <div style="word-break:break-all;">
+              <p>URL Gambar: <a href="${data.url}" target="_blank">${data.url}</a></p>
+              <img src="${data.url}" alt="uploaded image" style="max-width:100%;margin-top:8px;border-radius:8px;" />
+            </div>`;
+        }
+      } else {
+        msg.style.color = "#e74c3c";
+        msg.textContent = data.message || "Upload gagal";
+        result.innerHTML = "";
+      }
+    });
+  </script>
+</body>
+</html>
